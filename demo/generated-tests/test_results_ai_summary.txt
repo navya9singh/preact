@@ -1,0 +1,62 @@
+## Test Results Comparison
+
+### **Key Metrics Summary**
+
+| Metric | First Run (17:23:36) | Second Run (17:25:32) | Change |
+|--------|----------------------|----------------------|--------|
+| **Exit Code** | 1 (Failed) | 1 (Failed) | No change |
+| **Test Files Failed** | 3 | 6 | +3 files |
+| **Duration** | 619ms | 747ms | +128ms (+21%) |
+| **Tests Executed** | 0 | 0 | No change |
+
+### **Detailed Comparison**
+
+#### **Similarities:**
+- Both runs failed with exit code 1
+- No actual tests were executed (0 tests run)
+- Same core issues with missing modules (`./profile`, `./store`)
+- Both runs experienced JSX/TypeScript parsing errors
+- Same vitest version (v3.2.4) used
+- Both runs show warnings about deprecated CJS build of Vite
+
+#### **Key Differences:**
+
+**1. Number of Failed Files:**
+- **First run**: 3 failed test files
+- **Second run**: 6 failed test files (doubled)
+
+**2. File Types Affected:**
+- **First run**: Only `.ts` files failed
+  - `index.spec.ts`
+  - `profile.spec.ts` 
+  - `store.spec.ts`
+- **Second run**: Both `.ts` and `.js` files failed
+  - `index.spec.js` (new)
+  - `index.spec.ts`
+  - `profile.spec.js` (new)
+  - `profile.spec.ts`
+  - `store.spec.js` (new)
+  - `store.spec.ts`
+
+**3. New Error Types in Second Run:**
+- **Unterminated regexp literal** in `index.spec.js`
+- **Invalid JS syntax** errors in `.js` files
+- Corrupted JSX syntax: `data - testid, "profile" > Profile, Component < /div>` (malformed)
+
+**4. Performance:**
+- **Transform time**: 99ms → 223ms (+125%)
+- **Prepare time**: 471ms → 1.18s (+150%)
+- **Overall duration**: 619ms → 747ms (+21%)
+
+### **Root Cause Analysis**
+
+The degradation suggests that between the two runs:
+1. **Additional test files were generated** (`.js` versions alongside `.ts` versions)
+2. **Code generation quality deteriorated**, producing malformed JSX/JavaScript syntax
+3. **Same underlying issues persist**: missing module dependencies (`./profile`, `./store`)
+
+### **Status Assessment**
+
+Both test runs represent **complete failures** with no functional tests executed. The second run shows **regression** with more files failing and new syntax errors introduced.
+
+**ONE-LINER:** Test results deteriorated from 3 to 6 failed files with new JavaScript syntax errors and malformed JSX, while core missing module issues remain unresolved and no tests actually executed in either run.
